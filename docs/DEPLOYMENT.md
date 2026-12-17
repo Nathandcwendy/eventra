@@ -1,6 +1,32 @@
 # Eventra — Railway Deployment Guide (ADR-021)
 
-Deploy **Eventra** in a single Railway project with three services: **MySQL**, **Backend (`backend/`)**, and **Frontend (`frontend/`)**.
+Deploy **Eventra** on **Railway** in either of two supported topologies:
+- **Option A — Combined Single-Service + MySQL (Active Live Deployment, ADR-021 Addendum):** Uses root [`Dockerfile`](../Dockerfile) + root [`railway.json`](../railway.json) so Express serves `/api/v1/*`, `/health`, and the prebuilt Vite SPA (`FRONTEND_DIST_DIR=/app/frontend/dist`) on one Railway app service alongside Railway **MySQL** (fits within Railway's 5-service Free Plan).
+- **Option B — 3-Service Split (`MySQL` + `backend/` + `frontend/`):** Uses [`backend/railway.json`](../backend/railway.json) and [`frontend/railway.json`](../frontend/railway.json) to run frontend and backend as separate Railway services.
+
+### Live Production URLs
+- **Live Web App (SPA + API):** https://eventra-web-production-c07d2572.up.railway.app
+- **Health Check:** https://eventra-web-production-c07d2572.up.railway.app/health
+- **GitHub Repository:** https://github.com/Nathandcwendy/eventra
+
+---
+
+## Option A: Combined Single-Service Deployment (Active)
+1. Provision **MySQL** and an app service (`eventra-web`) inside your Railway project, and generate a public domain for `eventra-web`.
+2. Set these variables on `eventra-web`:
+   - `NODE_ENV=production`
+   - `DATABASE_URL=${{MySQL.MYSQL_URL}}`
+   - `JWT_SECRET=<strong 64+ hex secret>`
+   - `JWT_EXPIRES_IN=1d`
+   - `CORS_ORIGIN=https://<your-domain>`
+   - `VITE_API_BASE_URL=https://<your-domain>`
+   - `FRONTEND_DIST_DIR=/app/frontend/dist`
+   - `SEED_DEMO=true` *(optional: seeds demo organisers, attendee, events & sample reservation idempotently on boot)*
+3. Deploy from repo root via Railway CLI (`railway up --service eventra-web --environment production --ci`) or connect the GitHub repository with root directory `/`.
+
+---
+
+## Option B: 3-Service Split Deployment
 
 ## 1. Create the Railway Project & MySQL Database
 1. Sign in to [Railway](https://railway.com) and click **New Project → Add MySQL**.

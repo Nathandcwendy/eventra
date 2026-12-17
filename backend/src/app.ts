@@ -4,6 +4,8 @@
  * error handling. Domain routes will be mounted here after Gate 4 approval.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
 import helmet from 'helmet';
@@ -19,10 +21,46 @@ import { apiV1Router } from './routes/index.js';
 export function createApp(): Express {
   const app = express();
 
-  app.use(helmet());
+  const allowedOrigins = env.CORS_ORIGIN.split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  const frontendDistDir = env.FRONTEND_DIST_DIR ? path.resolve(env.FRONTEND_DIST_DIR) : '';
+  const shouldServeFrontend =
+    Boolean(frontendDistDir) && fs.existsSync(path.join(frontendDistDir, 'index.html'));
+
+  app.use(
+    helmet(
+      shouldServeFrontend
+        ? {
+            contentSecurityPolicy: {
+              directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'"],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+                fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+                imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+                connectSrc: ["'self'", 'https:'],
+              },
+            },
+          }
+        : undefined,
+    ),
+  );
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin(origin, callback) {
+        if (!origin) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.replace(/\/$/, '');
+        if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
     }),
   );
@@ -37,6 +75,23 @@ export function createApp(): Express {
   });
 
   app.use('/api/v1', apiV1Router);
+
+  // When running in combined single-service deployment mode (ADR-021 addendum),
+  // serve prebuilt Vite SPA assets and fall back to index.html for client-side routes.
+  if (shouldServeFrontend) {
+    app.use(
+      express.static(frontendDistDir, {
+        index: false,
+        maxAge: '1y',
+        immutable: true,
+      }),
+    );
+
+    app.get(/^\/(?!api(?:\/|$)).*/, (_req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(path.join(frontendDistDir, 'index.html'));
+    });
+  }
 
   // Forward unmatched routes to the centralized error handler as 404 NotFoundError.
   app.use((req: Request, _res: Response, next) => {

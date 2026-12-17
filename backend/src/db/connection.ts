@@ -21,6 +21,9 @@ export const pool = mysql.createPool({
   queueLimit: 0,
   // Return DATETIME/TIMESTAMP consistently in UTC to prevent timezone drift.
   timezone: 'Z',
+  // Required by mysql2 >=3.14 when authenticating against MySQL 8/9 caching_sha2_password
+  // over private internal networks (e.g., Railway's private WireGuard network).
+  allowPublicKeyRetrieval: true,
 });
 
 /**

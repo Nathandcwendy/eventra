@@ -25,12 +25,13 @@
 
 ---
 
-## 2. Live Deployment URLs (Railway)
+## 2. Live Deployment URLs (Railway) & Repository
 
-> Populate after deploying via [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md):
-- **Live Frontend:** `https://<your-eventra-frontend>.up.railway.app`
-- **Live Backend API:** `https://<your-eventra-backend>.up.railway.app`
-- **Health Check:** `https://<your-eventra-backend>.up.railway.app/health`
+- **Live Web App (Demonstration Link):** https://eventra-web-production-c07d2572.up.railway.app
+- **Live Backend API Base:** https://eventra-web-production-c07d2572.up.railway.app/api/v1
+- **Health Check:** https://eventra-web-production-c07d2572.up.railway.app/health
+- **GitHub Repository:** https://github.com/Nathandcwendy/eventra
+- **Deployment Guide:** [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)
 
 ---
 

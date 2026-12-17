@@ -316,12 +316,12 @@
 - **Gate:** Gate 6
 - **Date:** 2026-12-17
 - **Status:** `Approved`
-- **Decision:** Deploy Eventra as a single **Railway** project containing three services:
+- **Decision:** Deploy Eventra as a single **Railway** project containing:
   1. **MySQL** (Railway managed MySQL service)
-  2. **Backend** (root directory `backend/`, builds TypeScript, applies Drizzle migrations, runs `npm start`, consumes Railway `MYSQL_URL` as `DATABASE_URL`)
-  3. **Frontend** (root directory `frontend/`, builds Vite SPA bundle with `VITE_API_BASE_URL` and serves with SPA history fallback)
-- **Alternatives Considered:** Vercel + Render + Aiven/TiDB Cloud; Netlify + Fly.io + Managed MySQL.
-- **Rationale & Trade-offs:** Keeps all three services, environment variables, logs, and private MySQL networking under one unified dashboard while preserving independent `frontend/` and `backend/` deploy roots (ADR-007).
+  2. **Backend (`backend/`)** and **Frontend (`frontend/`)** — supporting both the 3-service split (`backend/railway.json` + `frontend/railway.json`) **and** a **combined single-service deployment addendum** (root `Dockerfile` + root `railway.json`) where Express serves `/api/v1/*`, `/health`, and the prebuilt Vite SPA from `FRONTEND_DIST_DIR` on one Railway app service alongside Railway MySQL.
+- **Addendum Rationale (2026-12-17):** Railway's Free Plan caps workspaces at 5 services total (3 already occupied by another project + Eventra MySQL + Eventra app = 5). Serving the built `frontend/dist` SPA from Express when `FRONTEND_DIST_DIR` is set keeps `frontend/` and `backend/` 100% standalone packages (preserving ADR-007) while delivering a live, same-origin full-stack deployment within Railway's Free Plan.
+- **Alternatives Considered:** Vercel + Render + Aiven/TiDB Cloud; Netlify + Fly.io + Managed MySQL; Upgrading Railway plan for 6+ services.
+- **Rationale & Trade-offs:** Keeps database, API, frontend, environment variables, logs, and private MySQL networking under one unified Railway project while preserving independent `frontend/` and `backend/` deploy roots (ADR-007).
 
 ---
 
