@@ -27,7 +27,7 @@ import {
 } from '@/features/reservations/api';
 import { getErrorMessage } from '@/lib/apiClient';
 import type { ReservationStatus } from '@/lib/types';
-import { formatPrice, formatShortDate } from '@/lib/utils';
+import { formatCurrency, formatPrice, formatShortDate } from '@/lib/utils';
 
 /** Organiser attendee roster and live check-in view for a single event. */
 export function EventAttendeesPage() {
@@ -139,7 +139,7 @@ export function EventAttendeesPage() {
             <div>
               <p className="text-xs text-muted-foreground">Revenue</p>
               <p className="font-mono text-xl font-bold">
-                {formatPrice(summary?.totalRevenue ?? 0)}
+                {formatCurrency(summary?.totalRevenue ?? 0)}
               </p>
             </div>
           </CardContent>

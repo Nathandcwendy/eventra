@@ -11,7 +11,7 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-/** Formats numeric prices cleanly, displaying "Free" when amount is 0. */
+/** Formats numeric ticket prices cleanly, displaying "Free" when amount is 0. */
 export function formatPrice(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) {
     return 'TBA';
@@ -19,6 +19,11 @@ export function formatPrice(amount: number | null | undefined): string {
   if (amount === 0) {
     return 'Free';
   }
+  return formatCurrency(amount);
+}
+
+/** Formats monetary totals (e.g., revenue) always as currency, including $0. */
+export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',

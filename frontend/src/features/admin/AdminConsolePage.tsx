@@ -32,7 +32,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { listCategoriesApi, updateEventStatusApi } from '@/features/events/api';
 import { getErrorMessage } from '@/lib/apiClient';
 import type { EventStatus } from '@/lib/types';
-import { formatEventDateTime, formatPrice } from '@/lib/utils';
+import { formatCurrency, formatEventDateTime } from '@/lib/utils';
 import {
   createCategoryApi,
   deleteCategoryApi,
@@ -184,7 +184,7 @@ export function AdminConsolePage() {
               <div>
                 <p className="text-xs text-muted-foreground uppercase">Gross Revenue</p>
                 <p className="font-mono text-2xl font-bold">
-                  {formatPrice(metrics.reservations.grossRevenue)}
+                  {formatCurrency(metrics.reservations.grossRevenue)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {metrics.categoriesTotal} categories

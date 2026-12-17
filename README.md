@@ -68,6 +68,8 @@ eventra/
 ├── docs/
 │   ├── ERD.md               # Mermaid ERD & InnoDB transaction documentation
 │   ├── API.md               # Complete /api/v1 endpoint reference
+│   ├── WIREFRAMES.md        # Layout wireframes & screen architecture
+│   ├── screenshots/         # Live desktop UI screenshots across all roles
 │   ├── DEPLOYMENT.md        # Step-by-step Railway deployment guide
 │   ├── PRESENTATION_CHECKLIST.md  # Request trace & equivalent raw SQL Q&A
 │   └── Eventra.postman_collection.json
@@ -151,14 +153,26 @@ Import [`docs/Eventra.postman_collection.json`](./docs/Eventra.postman_collectio
 
 ---
 
-## 7. Screenshots
+## 7. Interface Design & Screenshots
 
-> Capture screenshots after running `npm run db:seed:demo` and add them under `docs/screenshots/`:
-- Event Discovery (Light & Dark Mode)
-- Event Detail & Ticket Checkout Modal (`EVT-XXXXXX`)
-- Attendee My Bookings & Cancellation Dialog
-- Organiser Dashboard, Create Event & Attendee Check-In
-- Admin Console (Platform KPIs & Categories)
+Layout wireframes are documented in [`docs/WIREFRAMES.md`](./docs/WIREFRAMES.md). Below are live captures from Eventra running against MySQL across all user roles and light/dark themes:
+
+### Event Discovery — Light & Dark Mode
+![Event Discovery Light Mode](./docs/screenshots/01-discovery-light.png)
+![Event Discovery Dark Mode](./docs/screenshots/02-discovery-dark.png)
+
+### Event Detail & Ticket Tiers
+![Event Detail Page](./docs/screenshots/03-event-detail.png)
+
+### Attendee — My Bookings (`EVT-DEMO01`)
+![Attendee My Bookings](./docs/screenshots/04-attendee-bookings.png)
+
+### Organiser — Dashboard & Attendee Check-In
+![Organiser Dashboard](./docs/screenshots/05-organiser-dashboard.png)
+![Organiser Attendee Roster & Check-In](./docs/screenshots/06-organiser-attendees.png)
+
+### Admin Console — Platform Overview & Categories
+![Admin Console](./docs/screenshots/07-admin-console.png)
 
 ---
 

@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { NotFoundPage } from '@/components/layout/NotFoundPage';
+import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { AdminConsolePage } from '@/features/admin/AdminConsolePage';
 import { AccountPage } from '@/features/auth/AccountPage';
 import { AuthProvider } from '@/features/auth/AuthContext';
@@ -39,6 +40,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <Routes>
             <Route element={<AppLayout />}>
               {/* Public discovery & viewing routes */}

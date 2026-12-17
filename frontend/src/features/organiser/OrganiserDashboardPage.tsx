@@ -32,7 +32,7 @@ import { Input, Select } from '@/components/ui/form-controls';
 import { deleteEventApi, listMyEventsApi, updateEventStatusApi } from '@/features/events/api';
 import { getErrorMessage } from '@/lib/apiClient';
 import type { EventStatus } from '@/lib/types';
-import { formatEventDateTime, formatPrice } from '@/lib/utils';
+import { formatCurrency, formatEventDateTime } from '@/lib/utils';
 
 /** Main organiser workspace for managing owned events and tracking ticket revenue. */
 export function OrganiserDashboardPage() {
@@ -145,7 +145,7 @@ export function OrganiserDashboardPage() {
                 Gross Revenue (Page)
               </p>
               <p className="font-mono text-2xl font-bold text-foreground">
-                {formatPrice(totalRevenue)}
+                {formatCurrency(totalRevenue)}
               </p>
             </div>
           </CardContent>
@@ -240,7 +240,7 @@ export function OrganiserDashboardPage() {
                       <span>
                         Revenue:{' '}
                         <strong className="font-mono text-foreground">
-                          {formatPrice(event.sales.totalRevenue)}
+                          {formatCurrency(event.sales.totalRevenue)}
                         </strong>
                       </span>
                     </div>
