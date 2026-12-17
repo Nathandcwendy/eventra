@@ -19,6 +19,7 @@ import * as React from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EventraIcon, EventraLogo } from '@/components/ui/EventraLogo';
 import { useAuth } from '@/features/auth/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
@@ -70,14 +71,8 @@ export function AppLayout() {
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-foreground"
-            >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                <Ticket className="size-4" />
-              </span>
-              <span className="font-serif text-xl">Eventra</span>
+            <Link to="/" className="flex items-center transition-opacity hover:opacity-90">
+              <EventraLogo size="md" />
             </Link>
 
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
@@ -249,6 +244,7 @@ export function AppLayout() {
       <footer className="mt-16 border-t border-border bg-card">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
+            <EventraIcon className="size-5" />
             <span className="font-serif font-semibold text-foreground">Eventra</span>
             <span>· Event Management &amp; Ticket Booking</span>
           </div>

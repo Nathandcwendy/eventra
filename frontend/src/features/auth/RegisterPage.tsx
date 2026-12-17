@@ -3,12 +3,12 @@
  * (with optional organisation name) and Zod client-side validation.
  */
 
-import { UserPlus } from 'lucide-react';
 import * as React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EventraIcon } from '@/components/ui/EventraLogo';
 import { ErrorAlert } from '@/components/ui/feedback';
 import { Input, Label } from '@/components/ui/form-controls';
 import { getErrorMessage } from '@/lib/apiClient';
@@ -77,9 +77,7 @@ export function RegisterPage() {
     <section className="mx-auto flex max-w-lg flex-col justify-center px-4 py-12 sm:px-6">
       <Card>
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <UserPlus className="size-5" />
-          </div>
+          <EventraIcon className="mx-auto size-12 drop-shadow-xs" label="Eventra" />
           <CardTitle className="font-serif text-2xl">Create your Eventra account</CardTitle>
           <CardDescription>
             Join to discover and book live events—or host and sell tickets as an organiser.

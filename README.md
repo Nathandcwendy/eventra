@@ -1,3 +1,11 @@
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/eventra-logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/brand/eventra-logo-light.svg" />
+    <img alt="Eventra — Events &amp; Ticketing" src="./docs/brand/eventra-logo-light.svg" height="56" />
+  </picture>
+</p>
+
 # Eventra — Event Management & Ticket Booking System
 
 > **TECH4YOUTH Full-Stack Web Development Capstone — Project 5**  
@@ -66,6 +74,7 @@ eventra/
 │   ├── tests/               # Vitest + React Testing Library UI tests
 │   └── railway.json
 ├── docs/
+│   ├── brand/               # Bespoke Eventra SVG icon & light/dark lockups
 │   ├── ERD.md               # Mermaid ERD & InnoDB transaction documentation
 │   ├── API.md               # Complete /api/v1 endpoint reference
 │   ├── WIREFRAMES.md        # Layout wireframes & screen architecture

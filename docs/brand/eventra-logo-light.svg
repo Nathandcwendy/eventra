@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 56" width="230" height="56" fill="none" role="img" aria-label="Eventra logo">
+  <defs>
+    <linearGradient id="eventra-bg-light" x1="10" y1="6" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EE7446" />
+      <stop offset="55%" stop-color="#DF6135" />
+      <stop offset="100%" stop-color="#C64B21" />
+    </linearGradient>
+    <mask id="eventra-cut-light">
+      <rect width="56" height="56" fill="white" />
+      <rect x="18.2" y="21.2" width="3" height="13.6" rx="1.2" fill="black" />
+      <rect x="18.2" y="21.2" width="9.2" height="2.8" rx="1.2" fill="black" />
+      <rect x="18.2" y="26.6" width="7.8" height="2.8" rx="1.2" fill="black" />
+      <rect x="18.2" y="32" width="9.2" height="2.8" rx="1.2" fill="black" />
+      <circle cx="30.2" cy="21.4" r="1.15" fill="black" />
+      <circle cx="30.2" cy="28" r="1.15" fill="black" />
+      <circle cx="30.2" cy="34.6" r="1.15" fill="black" />
+      <path d="M35.6 24.1C35.9 26.4 37.2 27.7 39.5 28C37.2 28.3 35.9 29.6 35.6 31.9C35.3 29.6 34 28.3 31.7 28C34 27.7 35.3 26.4 35.6 24.1Z" fill="black" />
+    </mask>
+  </defs>
+  <rect x="6" y="6" width="44" height="44" rx="12" fill="url(#eventra-bg-light)" />
+  <rect x="6.5" y="6.5" width="43" height="43" rx="11.5" stroke="white" stroke-opacity="0.2" stroke-width="1" />
+  <path
+    d="M16.5 16H39.5C41.433 16 43 17.567 43 19.5V24.6C41.2327 24.6 39.8 26.1222 39.8 28C39.8 29.8778 41.2327 31.4 43 31.4V36.5C43 38.433 41.433 40 39.5 40H16.5C14.567 40 13 38.433 13 36.5V31.4C14.7673 31.4 16.2 29.8778 16.2 28C16.2 26.1222 14.7673 24.6 13 24.6V19.5C13 17.567 14.567 16 16.5 16Z"
+    fill="white"
+    mask="url(#eventra-cut-light)"
+  />
+  <text x="64" y="34" fill="#333333" font-family="Georgia, 'Source Serif 4', serif" font-size="27" font-weight="700" letter-spacing="-0.4">Eventra</text>
+  <text x="65" y="47" fill="#6B7280" font-family="Inter, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.4">EVENTS &amp; TICKETING</text>
+</svg>

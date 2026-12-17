@@ -2,12 +2,12 @@
  * Sign-in page with Zod client-side validation and post-login redirect support.
  */
 
-import { LogIn } from 'lucide-react';
 import * as React from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { EventraIcon } from '@/components/ui/EventraLogo';
 import { ErrorAlert } from '@/components/ui/feedback';
 import { Input, Label } from '@/components/ui/form-controls';
 import { getErrorMessage } from '@/lib/apiClient';
@@ -63,9 +63,7 @@ export function LoginPage() {
     <section className="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6">
       <Card>
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <LogIn className="size-5" />
-          </div>
+          <EventraIcon className="mx-auto size-12 drop-shadow-xs" label="Eventra" />
           <CardTitle className="font-serif text-2xl">Welcome back</CardTitle>
           <CardDescription>
             Sign in to reserve tickets or manage your Eventra events.
