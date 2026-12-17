@@ -5,6 +5,7 @@
  */
 
 import type { NextFunction, Request, Response } from 'express';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../errors/AppError.js';
 
@@ -34,6 +35,20 @@ export function errorHandler(
         details: {
           fieldErrors: err.flatten().fieldErrors,
         },
+      },
+    });
+    return;
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the 5 MB size limit'
+        : `File upload error: ${err.message}`;
+    res.status(400).json({
+      error: {
+        code: 'UPLOAD_ERROR',
+        message,
       },
     });
     return;

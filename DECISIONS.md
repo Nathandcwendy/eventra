@@ -9,7 +9,7 @@
 | **Gate 1** | Stack & Tooling Foundation (Language, Styling, Backend, ORM/DB Driver, Validation, Linting, Testing, Repo Layout) | `Approved` |
 | **Gate 2** | Domain Scope, Roles & Business Rules (MVP vs. Stretch, Ticket Inventory, Reservation & Cancellation Rules) | `Approved` |
 | **Gate 3** | MySQL Database Schema & Models (Tables, Columns, Keys, Constraints, Indexes, Transactions) | `Approved` |
-| **Gate 4** | REST API Contract & Security (Routes, JSON Envelopes, Error Format, JWT/Auth Flow, Pagination/Filtering) | `Pending` |
+| **Gate 4** | REST API Contract & Security (Routes, JSON Envelopes, Error Format, JWT/Auth Flow, Pagination/Filtering) | `Approved` |
 | **Gate 5** | Frontend Architecture & UX (Pages, Routing, Component Structure, State/API Client, Responsive & UI States) | `Pending` |
 | **Gate 6** | Verification, Documentation & Deployment (Critical Automated Tests, Postman Plan, Hosting, Env Vars) | `Pending` |
 
@@ -52,10 +52,10 @@
 - [x] Approve tables (`users`, `organiser_profiles`, `categories`, `events`, `event_categories`, `ticket_types`, `reservations`) — **7-table normalised design with M:N `event_categories` (ADR-013)**
 - [x] Approve columns, constraints, indexes, foreign keys, and transaction boundaries — **Approved with random 6-digit `AUTO_INCREMENT` offsets per sensitive table (ADR-014)**
 
-### Gate 4 — REST API Contract & Security (`Pending`)
-- [ ] Approve API prefix, endpoint map, and request/response JSON shapes
-- [ ] Approve standard error response envelope and status codes
-- [ ] Approve JWT storage/expiry strategy and role-authorization middleware
+### Gate 4 — REST API Contract & Security (`Approved`)
+- [x] Approve API prefix, endpoint map, and request/response JSON shapes — **Full `/api/v1` endpoint map approved across Auth, Organiser Profiles, Categories, Events, Ticket Types, Reservations, Admin & Uploads (ADR-017)**
+- [x] Approve standard error response envelope and status codes — **`/api/v1` prefix, `{ data, meta? }` / `{ error }` envelopes, standard HTTP status codes, and page-based pagination (ADR-016)**
+- [x] Approve JWT storage/expiry strategy and role-authorization middleware — **Bearer JWT (`24h` expiry) + `requireAuth`, `requireRole`, and service-layer ownership checks (ADR-015)**
 
 ### Gate 5 — Frontend Architecture & UX (`Pending`)
 - [ ] Approve sitemap/routes and protected route guards
@@ -224,6 +224,52 @@
 - **Decision:** Approve all columns, data types, foreign keys (`ON DELETE RESTRICT` protecting booked events, ticket types, categories in use, and users with records), `CHECK` constraints (`end_time > start_time`, `price >= 0`, `total_quantity >= 1`, `available_quantity <= total_quantity`, `quantity BETWEEN 1 AND 10`), composite & lookup indexes, distinct random 6-digit `AUTO_INCREMENT` offsets on sensitive tables (`users`, `organiser_profiles`, `events`, `ticket_types`, `reservations`), and four InnoDB transaction boundaries (ticket reservation with `FOR UPDATE`, reservation cancellation, event cancellation, and ticket tier capacity updates).
 - **Alternatives Considered:** Fixed `100001` starting offset; omitting DB-level `CHECK` constraints; cascade deleting booked events.
 - **Rationale & Trade-offs:** Enforces data integrity at both the database and service layers, prevents overselling under concurrent bookings, protects historical booking records, and avoids obvious starting counts on sensitive tables.
+
+---
+
+### ADR-015: JWT Authentication, Transport & Role-Authorization Strategy
+- **Gate:** Gate 4
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Use signed JWT access tokens (`JWT_EXPIRES_IN=1d` / `24h` default) transported via `Authorization: Bearer <token>` headers:
+  - `POST /auth/register` and `POST /auth/login` return `{ user, token }` (never exposing `passwordHash`).
+  - `requireAuth` middleware verifies the Bearer token and attaches `req.user = { id, email, role }`.
+  - `optionalAuth` middleware parses valid tokens when present without rejecting unauthenticated public requests (useful for draft/owner visibility).
+  - `requireRole(...roles)` enforces role-based access (`attendee`, `organiser`, `admin`), while service-layer guards enforce strict ownership (`event.organiserId === req.user.id` unless `admin`).
+  - Frontend persists the auth token in `localStorage` and attaches it automatically in the centralized API client.
+- **Alternatives Considered:** `HttpOnly` cookie JWT; Short-lived access token + DB-backed refresh token rotation.
+- **Rationale & Trade-offs:** Avoids cross-domain third-party cookie deployment pitfalls between separate frontend/backend hosts (e.g., Vercel + Render), works cleanly in Postman and Supertest, and remains easy to upgrade to refresh tokens later if needed.
+
+---
+
+### ADR-016: API Prefix, JSON Envelopes & Page-Based Pagination
+- **Gate:** Gate 4
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:**
+  - Prefix all domain REST routes under `/api/v1` using `kebab-case` paths (`/health` remains at root).
+  - Return `{ data }` for single-resource responses (`200`/`201`) and `{ data, meta: { page, limit, total, totalPages } }` for paginated collections (`?page=1&limit=12`, max `50`).
+  - Return `{ error: { code, message, details? } }` for all errors via the centralized Express error middleware with standard HTTP status codes (`400`, `401`, `403`, `404`, `409`, `500`, `503`).
+- **Alternatives Considered:** Unversioned `/api` with unwrapped single objects; Cursor-based pagination.
+- **Rationale & Trade-offs:** Provides a predictable contract for the frontend API client, Postman tests, and Supertest assertions, and pairs directly with MySQL `ORDER BY ... LIMIT ... OFFSET` queries.
+
+---
+
+### ADR-017: REST API Endpoint Map & Access Control Matrix
+- **Gate:** Gate 4
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Implement the complete `/api/v1` REST API across 8 domains:
+  - `/api/v1/auth` (`register`, `login`, `me` GET/PATCH)
+  - `/api/v1/organiser-profile` (`GET`, `PUT` with attendee→organiser upgrade) and `/api/v1/organisers/:id`
+  - `/api/v1/categories` (public list with published counts; `admin` create/update/delete)
+  - `/api/v1/events` (public search/filter/sort/pagination, `/mine`, `/:id`, create/edit/status/delete with strict ownership)
+  - `/api/v1/events/:eventId/ticket-types` (list, create, update with transactional capacity check, delete)
+  - `/api/v1/reservations` (transactional `FOR UPDATE` booking, `/mine`, `/:id`, `/:id/cancel`) and `/api/v1/events/:eventId/reservations` (organiser attendee list + aggregates + `/:reservationId/check-in`)
+  - `/api/v1/admin` (`/overview` aggregates, `/events` moderation list)
+  - `/api/v1/uploads/banner` (`organiser | admin` Cloudinary image upload)
+- **Alternatives Considered:** Separate GraphQL endpoint; omitting admin moderation endpoints.
+- **Rationale & Trade-offs:** Maps cleanly onto the 7 normalised MySQL tables, enforces ownership and RBAC on every mutating route, and covers all Project 5 core + approved admin/upload requirements.
 
 ---
 

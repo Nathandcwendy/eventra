@@ -10,6 +10,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { NotFoundError } from './errors/AppError.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { apiV1Router } from './routes/index.js';
 
 /**
  * Creates and configures the Express application instance.
@@ -25,7 +26,7 @@ export function createApp(): Express {
       credentials: true,
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
 
   /** Basic liveness check to verify the API server is running. */
   app.get('/health', (_req: Request, res: Response) => {
@@ -34,6 +35,8 @@ export function createApp(): Express {
       service: 'eventra-backend',
     });
   });
+
+  app.use('/api/v1', apiV1Router);
 
   // Forward unmatched routes to the centralized error handler as 404 NotFoundError.
   app.use((req: Request, _res: Response, next) => {
