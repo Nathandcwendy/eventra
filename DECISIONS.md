@@ -11,7 +11,7 @@
 | **Gate 3** | MySQL Database Schema & Models (Tables, Columns, Keys, Constraints, Indexes, Transactions) | `Approved` |
 | **Gate 4** | REST API Contract & Security (Routes, JSON Envelopes, Error Format, JWT/Auth Flow, Pagination/Filtering) | `Approved` |
 | **Gate 5** | Frontend Architecture & UX (Pages, Routing, Component Structure, State/API Client, Responsive & UI States) | `Approved` |
-| **Gate 6** | Verification, Documentation & Deployment (Critical Automated Tests, Postman Plan, Hosting, Env Vars) | `Pending` |
+| **Gate 6** | Verification, Documentation & Deployment (Critical Automated Tests, Postman Plan, Hosting, Env Vars) | `Approved` |
 
 ---
 
@@ -62,10 +62,10 @@
 - [x] Approve component architecture, API client, and state management approach — **Axios + TanStack Query + `AuthContext` with feature-organised modules (ADR-018)**
 - [x] Approve design system/theme, responsive breakpoints, and loading/empty/error patterns — **Custom OKLCH light/dark theme (terracotta primary, slate/navy surfaces, Inter/Source Serif 4/JetBrains Mono) + `shadcn/ui` + Tailwind CSS v4 + `lucide-react` (ADR-019)**
 
-### Gate 6 — Verification, Documentation & Deployment (`Pending`)
-- [ ] Approve critical automated test cases & Postman test collection
-- [ ] Approve hosting platforms for frontend, backend, and MySQL database
-- [ ] Finalize README, API docs, screenshots, and presentation checklist
+### Gate 6 — Verification, Documentation & Deployment (`Approved`)
+- [x] Approve critical automated test cases & Postman test collection — **14 backend MySQL/Supertest tests + 3 frontend Vitest tests + importable Postman collection (`docs/Eventra.postman_collection.json`) (ADR-022)**
+- [x] Approve hosting platforms for frontend, backend, and MySQL database — **Railway all-in-one (Frontend + Backend + Managed MySQL) (ADR-021)**
+- [x] Finalize README, API docs, screenshots, and presentation checklist — **Root `README.md`, `docs/DEPLOYMENT.md`, `docs/PRESENTATION_CHECKLIST.md`, Railway configs, and optional `db:seed:demo` script (ADR-022)**
 
 ---
 
@@ -309,6 +309,34 @@
   - Admin (`RequireRole('admin')`): `/admin` (Platform Overview, Category CRUD & Event Moderation).
 - **Alternatives Considered:** Combined modal-only organiser workflows; omitting dedicated admin console route.
 - **Rationale & Trade-offs:** Gives every user role a clean, URL-addressable workflow matching `/api/v1` permissions with clear loading, empty, and error states across mobile, tablet, and desktop viewports.
+
+---
+
+### ADR-021: Deployment & Hosting Stack (Railway All-in-One)
+- **Gate:** Gate 6
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Deploy Eventra as a single **Railway** project containing three services:
+  1. **MySQL** (Railway managed MySQL service)
+  2. **Backend** (root directory `backend/`, builds TypeScript, applies Drizzle migrations, runs `npm start`, consumes Railway `MYSQL_URL` as `DATABASE_URL`)
+  3. **Frontend** (root directory `frontend/`, builds Vite SPA bundle with `VITE_API_BASE_URL` and serves with SPA history fallback)
+- **Alternatives Considered:** Vercel + Render + Aiven/TiDB Cloud; Netlify + Fly.io + Managed MySQL.
+- **Rationale & Trade-offs:** Keeps all three services, environment variables, logs, and private MySQL networking under one unified dashboard while preserving independent `frontend/` and `backend/` deploy roots (ADR-007).
+
+---
+
+### ADR-022: Verification Suite, Capstone Deliverables & Optional Demo Seed
+- **Gate:** Gate 6
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Package the complete TECH4YOUTH capstone deliverables alongside automated verification:
+  - **Automated Verification:** 14 backend MySQL/Supertest integration tests (including concurrent `SELECT ... FOR UPDATE` oversell protection, atomic cancellations, RBAC/ownership, draft visibility, and upload validation) + 3 frontend Vitest UI tests.
+  - **Postman Collection:** Importable `docs/Eventra.postman_collection.json` with automated Postman assertions and chained collection variables covering happy paths and `401`/`403`/`409` guards.
+  - **Documentation:** Root `README.md` (proposal, architecture, stack, third-party acknowledgments, `.env` setup, screenshots & live URL sections), `docs/ERD.md`, `docs/API.md`, `docs/DEPLOYMENT.md`, and `docs/PRESENTATION_CHECKLIST.md`.
+  - **Deployment Configs:** `backend/railway.json` (idempotent migrate + seed + start) and `frontend/railway.json` + zero-dependency `frontend/scripts/serve-spa.mjs` for SPA history fallback on Railway.
+  - **Optional Demo Seed:** Separate idempotent `npm run db:seed:demo` script populating demo organisers, attendee, realistic upcoming/past events, ticket tiers, and sample reservations without cluttering production `db:seed`.
+- **Alternatives Considered:** Deliverables without `db:seed:demo`; Minimal `README.md` + Postman only.
+- **Rationale & Trade-offs:** Satisfies every capstone grading deliverable cleanly while keeping production seeding strictly minimal and demo/screenshot setup one command away.
 
 ---
 
