@@ -28,6 +28,7 @@
 ## 2. Live Deployment URLs (Railway) & Repository
 
 - **Live Web App (Demonstration Link):** https://eventra-web-production-c07d2572.up.railway.app
+- **Project Demonstration Video:** https://eventra-web-production-c07d2572.up.railway.app/demo/watch.html *(Direct MP4: https://eventra-web-production-c07d2572.up.railway.app/demo/eventra-demo.mp4)*
 - **Live Backend API Base:** https://eventra-web-production-c07d2572.up.railway.app/api/v1
 - **Health Check:** https://eventra-web-production-c07d2572.up.railway.app/health
 - **GitHub Repository:** https://github.com/Nathandcwendy/eventra

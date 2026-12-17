@@ -2,6 +2,7 @@
 
 **Program:** TECH4YOUTH Full-Stack Web Development Capstone (Project 5)  
 **Live Demo:** https://eventra-web-production-c07d2572.up.railway.app  
+**Demonstration Video:** https://eventra-web-production-c07d2572.up.railway.app/demo/watch.html  
 **GitHub Repository:** https://github.com/Nathandcwendy/eventra  
 **Date:** December 2026  
 

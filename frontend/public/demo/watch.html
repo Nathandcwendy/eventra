@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eventra — Project Demonstration Video</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 16px 48px;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 1040px;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+      .brand p {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: #94a3b8;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid #334155;
+        color: #f8fafc;
+        background: #1e293b;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .btn:hover {
+        background: #334155;
+      }
+      .btn-primary {
+        background: #df6135;
+        border-color: #df6135;
+        color: #ffffff;
+      }
+      .btn-primary:hover {
+        background: #c85228;
+      }
+      .player-shell {
+        background: #020617;
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      video {
+        width: 100%;
+        display: block;
+        aspect-ratio: 16 / 9;
+        background: #000000;
+      }
+      .meta {
+        margin-top: 18px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        background: #1e293b;
+        border: 1px solid #334155;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px 20px;
+        font-size: 0.875rem;
+      }
+      .meta strong {
+        display: block;
+        color: #f1f5f9;
+        margin-bottom: 3px;
+      }
+      .meta span,
+      .meta a {
+        color: #cbd5e1;
+      }
+      .meta a {
+        color: #fb923c;
+        text-decoration: none;
+      }
+      .meta a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div class="brand">
+          <img src="/favicon.svg" alt="Eventra" />
+          <div>
+            <h1>Eventra — Full-Stack Project Demonstration</h1>
+            <p>
+              TECH4YOUTH Capstone Project 5 · React 19, TypeScript, Express 5, Drizzle ORM &amp;
+              MySQL
+            </p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/">Open Live App</a>
+          <a
+            class="btn"
+            href="https://github.com/Nathandcwendy/eventra"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub Repo</a
+          >
+          <a class="btn" href="/demo/eventra-demo.mp4" download>Download MP4</a>
+        </div>
+      </header>
+
+      <section class="player-shell">
+        <video controls playsinline preload="metadata">
+          <source src="/demo/eventra-demo.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+          <a href="/demo/eventra-demo.mp4">Download the MP4 walkthrough</a>.
+        </video>
+      </section>
+
+      <section class="meta">
+        <div>
+          <strong>What This Walkthrough Covers</strong>
+          <span
+            >Discovery &amp; theme toggle, multi-tier ticket booking (SELECT FOR UPDATE), pre-event
+            cancellation, Organiser dashboard &amp; attendee roster, and Admin governance.</span
+          >
+        </div>
+        <div>
+          <strong>Live Demo Accounts</strong>
+          <span
+            >Attendee: samira@eventra.demo · Organiser: ada@eventra.demo (DemoUser123!) · Admin:
+            admin@eventra.local</span
+          >
+        </div>
+        <div>
+          <strong>Repository &amp; Health</strong>
+          <span>
+            <a href="https://github.com/Nathandcwendy/eventra" target="_blank" rel="noreferrer"
+              >github.com/Nathandcwendy/eventra</a
+            ><br />
+            <a href="/health" target="_blank" rel="noreferrer">/health (Live API Check)</a>
+          </span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
