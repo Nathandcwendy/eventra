@@ -7,8 +7,8 @@
 | Gate | Focus Area | Status |
 | :--- | :--- | :--- |
 | **Gate 1** | Stack & Tooling Foundation (Language, Styling, Backend, ORM/DB Driver, Validation, Linting, Testing, Repo Layout) | `Approved` |
-| **Gate 2** | Domain Scope, Roles & Business Rules (MVP vs. Stretch, Ticket Inventory, Reservation & Cancellation Rules) | `Pending` |
-| **Gate 3** | MySQL Database Schema & Models (Tables, Columns, Keys, Constraints, Indexes, Transactions) | `Pending` |
+| **Gate 2** | Domain Scope, Roles & Business Rules (MVP vs. Stretch, Ticket Inventory, Reservation & Cancellation Rules) | `Approved` |
+| **Gate 3** | MySQL Database Schema & Models (Tables, Columns, Keys, Constraints, Indexes, Transactions) | `Approved` |
 | **Gate 4** | REST API Contract & Security (Routes, JSON Envelopes, Error Format, JWT/Auth Flow, Pagination/Filtering) | `Pending` |
 | **Gate 5** | Frontend Architecture & UX (Pages, Routing, Component Structure, State/API Client, Responsive & UI States) | `Pending` |
 | **Gate 6** | Verification, Documentation & Deployment (Critical Automated Tests, Postman Plan, Hosting, Env Vars) | `Pending` |
@@ -42,15 +42,15 @@
 - [x] Linting, formatting & testing stack (ESLint, Prettier, Vitest/Jest + Supertest) — **ESLint + Prettier + Vitest + Supertest (ADR-006)**
 - [x] Repository folder layout (e.g., `frontend/` + `backend/` vs. `client/` + `server/`) — **Standalone `frontend/` + `backend/` packages, no root workspaces (ADR-007)**
 
-### Gate 2 — Domain Scope & Business Rules (`Pending`)
-- [ ] Final user roles & permissions (Attendee, Organiser, optional Admin)
-- [ ] Event publishing workflow (draft vs. published vs. cancelled)
-- [ ] Ticket types, reservation limits, cancellation/refund policy, and optional ticket sharing/transfer scope
-- [ ] Banner image handling (URL vs. file upload / cloud storage)
+### Gate 2 — Domain Scope & Business Rules (`Approved`)
+- [x] Final user roles & permissions (Attendee, Organiser, optional Admin) — **Three roles: `attendee`, `organiser`, and `admin` (ADR-008)**
+- [x] Event publishing workflow (draft vs. published vs. cancelled) — **Four statuses (`draft`, `published`, `cancelled`, `completed`) with time-aware completion & booking-safe delete (ADR-009)**
+- [x] Ticket types, reservation limits, cancellation/refund policy, and optional ticket sharing/transfer scope — **Instant confirmed reservations, 1–10 ticket limit, pre-event cancellation, organiser check-in; no payment gateway/transfer in MVP (ADR-010)**
+- [x] Banner image handling (URL vs. file upload / cloud storage) — **Hybrid: validated image URL + optional Cloudinary file upload (ADR-011)**
 
-### Gate 3 — MySQL Database Schema & Models (`Pending`)
-- [ ] Approve tables (`users`, `organiser_profiles`, `categories`, `events`, `ticket_types`, `reservations`)
-- [ ] Approve columns, constraints, indexes, foreign keys, and transaction boundaries
+### Gate 3 — MySQL Database Schema & Models (`Approved`)
+- [x] Approve tables (`users`, `organiser_profiles`, `categories`, `events`, `event_categories`, `ticket_types`, `reservations`) — **7-table normalised design with M:N `event_categories` (ADR-013)**
+- [x] Approve columns, constraints, indexes, foreign keys, and transaction boundaries — **Approved with random 6-digit `AUTO_INCREMENT` offsets per sensitive table (ADR-014)**
 
 ### Gate 4 — REST API Contract & Security (`Pending`)
 - [ ] Approve API prefix, endpoint map, and request/response JSON shapes
@@ -136,6 +136,94 @@
 - **Decision:** Structure the repository with completely independent `frontend/` and `backend/` npm packages (no root workspaces), plus a `docs/` directory for capstone deliverables (ERD, API specs, Postman collection).
 - **Alternatives Considered:** `frontend/` + `backend/` with root npm workspaces; `client/` + `server/` + `shared/` monorepo.
 - **Rationale & Trade-offs:** Eliminates workspace dependency hoisting surprises and keeps independent cloud deployment (e.g., Vercel for `frontend/`, Render/Railway for `backend/`) completely self-contained. Trade-off is running `npm install`/lint/test inside each folder separately, which is simple and transparent to maintain.
+
+---
+
+### ADR-008: User Roles & Permissions (`attendee`, `organiser`, `admin`)
+- **Gate:** Gate 2
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Support three roles in RBAC:
+  - `attendee`: browse/filter published events, reserve tickets, and view/manage own bookings.
+  - `organiser`: manage own organiser profile, create/edit/publish/unpublish/delete **only their own** events and ticket tiers, view/manage attendee lists & bookings for **only their own** events, and reserve tickets for other events.
+  - `admin`: manage global event categories, moderate/unpublish/cancel any event, and view platform-wide summary metrics. Public registration allows only `attendee` or `organiser` (admins are provisioned via database seed/CLI, never self-registered).
+- **Alternatives Considered:** Two roles (`attendee` + `organiser`) with shared booking capability; Two strictly separated roles.
+- **Rationale & Trade-offs:** Covers all Project 5 core requirements plus adds realistic platform governance (category management and event moderation) while keeping security tight (no public admin signup, strict ownership enforcement on organiser actions). Adds a focused set of admin endpoints and UI views to maintain and test.
+
+---
+
+### ADR-009: Event Publishing Workflow & Deletion Rules (4 Statuses + Time-Aware Completion)
+- **Gate:** Gate 2
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Store four event statuses in MySQL: `draft`, `published`, `cancelled`, and `completed`:
+  - New events start as `draft` (visible only to owning organiser and admins; not bookable).
+  - `draft → published` requires at least one configured ticket type.
+  - `published → draft` (unpublish) is allowed only when the event has **zero active reservations**.
+  - `published → cancelled` is allowed at any time by the owning organiser or admin (blocks new bookings and cancels active reservations while preserving booking history).
+  - `published → completed` can be triggered manually by the owning organiser/admin (e.g., ending an event early), **and** any `published` event whose `end_time < NOW()` is automatically treated and exposed by the API as `completed` (blocking new bookings without needing a background cron worker).
+  - Hard-deleting an event is permitted only when it has **zero reservations**; events with bookings must be cancelled instead to protect attendee history and MySQL referential integrity.
+- **Alternatives Considered:** Three stored statuses (`draft`, `published`, `cancelled`) with derived `completed`; Two statuses (`draft`, `published`) with cascade delete; Four statuses with a scheduled background cron job.
+- **Rationale & Trade-offs:** Supports explicit manual completion alongside real-time accuracy after `end_time` with zero background-job deployment complexity, while keeping attendee booking history safe from accidental deletion.
+
+---
+
+### ADR-010: Ticket Reservations, Limits & Cancellation Rules
+- **Gate:** Gate 2
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:**
+  - Events support multiple ticket tiers (free `0.00` or paid) with `price`, `total_quantity`, and `available_quantity`.
+  - Reserving tickets immediately creates a `confirmed` reservation with a unique booking reference (e.g., `EVT-XXXXXX`) inside a MySQL transaction using row-level locking (`SELECT ... FOR UPDATE`) to prevent overselling.
+  - Per-reservation quantity is bounded (`1` to `10` tickets per booking), and `unit_price` / `total_amount` are snapshotted at booking time so later price edits do not alter historical bookings.
+  - Attendees, the owning organiser, or admins may cancel a `confirmed` reservation any time before `event.start_time`; cancellation runs inside a MySQL transaction to mark the booking `cancelled` and atomically restore `available_quantity`.
+  - Organisers can view attendee lists, cancel bookings, and mark reservations `checked_in` for their own events.
+  - External payment gateways and peer-to-peer ticket transfers are out of MVP scope.
+- **Alternatives Considered:** Adding peer-to-peer ticket transfers in MVP; Two-step pending-hold checkout with hold expiration.
+- **Rationale & Trade-offs:** Prioritizes bulletproof atomic inventory control, clean price/history integrity, and testable concurrency guards without unnecessary payment webhook or hold-expiry complexity.
+
+---
+
+### ADR-011: Event Banner Image Handling (Hybrid URL + Cloudinary File Upload)
+- **Gate:** Gate 2
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Support **both** banner input modes feeding a single `banner_image_url` column (with a built-in frontend fallback banner when omitted):
+  1. **Validated Image URL:** Organisers can provide an `https://` image URL directly (validated via Zod).
+  2. **Cloudinary File Upload:** Organisers can upload an image file (`multipart/form-data`, validated for image MIME types JPG/PNG/WebP and max 5 MB via `multer` memory storage) to a dedicated upload endpoint that stores it in **Cloudinary** and returns the hosted HTTPS URL.
+  - Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`) remain optional in local dev/tests so JSON URL flows and automated tests run cleanly without external network dependencies; calling the upload endpoint without Cloudinary configured returns a clear configuration error.
+- **Alternatives Considered:** Image URL only; Cloudinary file upload only; Local disk upload via Multer.
+- **Rationale & Trade-offs:** Gives organisers a polished file-upload UX that persists safely across free-tier cloud redeploys, while keeping Postman JSON testing and local development frictionless. Cloudinary will be documented as a third-party service in `README.md`.
+
+---
+
+### ADR-012: MySQL Primary Key Strategy (`BIGINT UNSIGNED AUTO_INCREMENT` with Non-1 Offsets)
+- **Gate:** Gate 3
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Use `BIGINT UNSIGNED AUTO_INCREMENT` primary keys across all MySQL InnoDB tables, with distinct random 6-digit starting `AUTO_INCREMENT` offsets (`100000`–`999999`) set in migration for core/sensitive tables (`users`, `organiser_profiles`, `events`, `ticket_types`, `reservations`), paired with random non-guessable public `booking_reference` codes (e.g., `EVT-9K4M2P`) on `reservations` and unique `slug` identifiers on `categories`.
+- **Alternatives Considered:** UUIDv4 (`CHAR(36)`) primary keys; UUIDv7 / `BINARY(16)` primary keys.
+- **Rationale & Trade-offs:** Preserves InnoDB clustered-index performance, compact 8-byte foreign keys, and clean SQL readability for live evaluation, while avoiding obvious low-number counts (`1`, `2`, `3`) on sensitive tables. Paired with strict ownership/role authorization checks and random `booking_reference` strings so record access never relies on ID obscurity.
+
+---
+
+### ADR-013: Relational Table Structure (7 Normalised Tables with M:N `event_categories`)
+- **Gate:** Gate 3
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Model Eventra across 7 normalised MySQL tables: `users`, `organiser_profiles` (1:1 with `users`), `categories`, `events` (1:N from `users`), `event_categories` (M:N join table between `events` and `categories`), `ticket_types` (1:N from `events`), and `reservations` (1:N from `users`, `events`, and `ticket_types`).
+- **Alternatives Considered:** 6 tables with single `events.category_id` FK (1:N); 8 tables adding freeform `tags` + `event_tags`.
+- **Rationale & Trade-offs:** Cleanly demonstrates 1:1, 1:N, and explicit M:N relationships for capstone MySQL assessment while supporting multi-category events without freeform tag-moderation overhead.
+
+---
+
+### ADR-014: Full MySQL Schema Blueprint, Constraints, Indexes & Transaction Boundaries
+- **Gate:** Gate 3
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Approve all columns, data types, foreign keys (`ON DELETE RESTRICT` protecting booked events, ticket types, categories in use, and users with records), `CHECK` constraints (`end_time > start_time`, `price >= 0`, `total_quantity >= 1`, `available_quantity <= total_quantity`, `quantity BETWEEN 1 AND 10`), composite & lookup indexes, distinct random 6-digit `AUTO_INCREMENT` offsets on sensitive tables (`users`, `organiser_profiles`, `events`, `ticket_types`, `reservations`), and four InnoDB transaction boundaries (ticket reservation with `FOR UPDATE`, reservation cancellation, event cancellation, and ticket tier capacity updates).
+- **Alternatives Considered:** Fixed `100001` starting offset; omitting DB-level `CHECK` constraints; cascade deleting booked events.
+- **Rationale & Trade-offs:** Enforces data integrity at both the database and service layers, prevents overselling under concurrent bookings, protects historical booking records, and avoids obvious starting counts on sensitive tables.
 
 ---
 

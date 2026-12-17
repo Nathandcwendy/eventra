@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1797480902025,
+      "tag": "0000_special_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797480911280,
+      "tag": "0001_random_auto_increment_offsets",
+      "breakpoints": true
+    }
+  ]
+}
