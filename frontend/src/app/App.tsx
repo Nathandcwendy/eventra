@@ -1,37 +1,144 @@
 /**
- * Root application shell for Eventra.
- * Initializes React Router; domain pages and protected route guards
- * will be added once Gate 5 (Frontend Architecture & UX) is approved.
+ * Root React application wiring QueryClientProvider, AuthProvider, BrowserRouter,
+ * responsive AppLayout, and the full Gate 5 sitemap & route guards (ADR-018, ADR-020).
  */
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { NotFoundPage } from '@/components/layout/NotFoundPage';
+import { AdminConsolePage } from '@/features/admin/AdminConsolePage';
+import { AccountPage } from '@/features/auth/AccountPage';
+import { AuthProvider } from '@/features/auth/AuthContext';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { RegisterPage } from '@/features/auth/RegisterPage';
+import { GuestOnly, RequireAuth, RequireRole } from '@/features/auth/RouteGuards';
+import { EventDetailPage } from '@/features/events/EventDetailPage';
+import { EventDiscoveryPage } from '@/features/events/EventDiscoveryPage';
+import { CreateEventPage } from '@/features/organiser/CreateEventPage';
+import { EditEventPage } from '@/features/organiser/EditEventPage';
+import { EventAttendeesPage } from '@/features/organiser/EventAttendeesPage';
+import { OrganiserDashboardPage } from '@/features/organiser/OrganiserDashboardPage';
+import { OrganiserProfilePage } from '@/features/organiser/OrganiserProfilePage';
+import { PublicOrganiserPage } from '@/features/organiser/PublicOrganiserPage';
+import { MyBookingsPage } from '@/features/reservations/MyBookingsPage';
 
-function InitializationShell() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="max-w-lg rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-700 uppercase">
-          Gate 1 Foundation Ready
-        </span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Eventra</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Event Management and Ticket Booking System. Frontend tooling (Vite, React, TypeScript,
-          Tailwind CSS, React Router, and Vitest) is initialized and ready for upcoming gates.
-        </p>
-      </div>
-    </main>
-  );
-}
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
-/**
- * Top-level React component mounted into #root.
- */
+/** Top-level Eventra application mounted into #root. */
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="*" element={<InitializationShell />} />
-      </Routes>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<AppLayout />}>
+              {/* Public discovery & viewing routes */}
+              <Route path="/" element={<EventDiscoveryPage />} />
+              <Route path="/events/:id" element={<EventDetailPage />} />
+              <Route path="/organisers/:id" element={<PublicOrganiserPage />} />
+
+              {/* Guest-only auth routes */}
+              <Route
+                path="/login"
+                element={
+                  <GuestOnly>
+                    <LoginPage />
+                  </GuestOnly>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <GuestOnly>
+                    <RegisterPage />
+                  </GuestOnly>
+                }
+              />
+
+              {/* Authenticated attendee & account routes */}
+              <Route
+                path="/bookings"
+                element={
+                  <RequireAuth>
+                    <MyBookingsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/account"
+                element={
+                  <RequireAuth>
+                    <AccountPage />
+                  </RequireAuth>
+                }
+              />
+
+              {/* Organiser workspace routes */}
+              <Route
+                path="/organiser"
+                element={
+                  <RequireRole roles={['organiser', 'admin']}>
+                    <OrganiserDashboardPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/organiser/events/new"
+                element={
+                  <RequireRole roles={['organiser', 'admin']}>
+                    <CreateEventPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/organiser/events/:id/edit"
+                element={
+                  <RequireRole roles={['organiser', 'admin']}>
+                    <EditEventPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/organiser/events/:id/attendees"
+                element={
+                  <RequireRole roles={['organiser', 'admin']}>
+                    <EventAttendeesPage />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/organiser/profile"
+                element={
+                  <RequireRole roles={['organiser', 'admin']}>
+                    <OrganiserProfilePage />
+                  </RequireRole>
+                }
+              />
+
+              {/* Admin console */}
+              <Route
+                path="/admin"
+                element={
+                  <RequireRole roles={['admin']}>
+                    <AdminConsolePage />
+                  </RequireRole>
+                }
+              />
+
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

@@ -10,7 +10,7 @@
 | **Gate 2** | Domain Scope, Roles & Business Rules (MVP vs. Stretch, Ticket Inventory, Reservation & Cancellation Rules) | `Approved` |
 | **Gate 3** | MySQL Database Schema & Models (Tables, Columns, Keys, Constraints, Indexes, Transactions) | `Approved` |
 | **Gate 4** | REST API Contract & Security (Routes, JSON Envelopes, Error Format, JWT/Auth Flow, Pagination/Filtering) | `Approved` |
-| **Gate 5** | Frontend Architecture & UX (Pages, Routing, Component Structure, State/API Client, Responsive & UI States) | `Pending` |
+| **Gate 5** | Frontend Architecture & UX (Pages, Routing, Component Structure, State/API Client, Responsive & UI States) | `Approved` |
 | **Gate 6** | Verification, Documentation & Deployment (Critical Automated Tests, Postman Plan, Hosting, Env Vars) | `Pending` |
 
 ---
@@ -57,10 +57,10 @@
 - [x] Approve standard error response envelope and status codes — **`/api/v1` prefix, `{ data, meta? }` / `{ error }` envelopes, standard HTTP status codes, and page-based pagination (ADR-016)**
 - [x] Approve JWT storage/expiry strategy and role-authorization middleware — **Bearer JWT (`24h` expiry) + `requireAuth`, `requireRole`, and service-layer ownership checks (ADR-015)**
 
-### Gate 5 — Frontend Architecture & UX (`Pending`)
-- [ ] Approve sitemap/routes and protected route guards
-- [ ] Approve component architecture, API client, and state management approach
-- [ ] Approve design system/theme, responsive breakpoints, and loading/empty/error patterns
+### Gate 5 — Frontend Architecture & UX (`Approved`)
+- [x] Approve sitemap/routes and protected route guards — **Full public, attendee, organiser, and admin sitemap with `RequireAuth`, `GuestOnly`, and `RequireRole` guards (ADR-020)**
+- [x] Approve component architecture, API client, and state management approach — **Axios + TanStack Query + `AuthContext` with feature-organised modules (ADR-018)**
+- [x] Approve design system/theme, responsive breakpoints, and loading/empty/error patterns — **Custom OKLCH light/dark theme (terracotta primary, slate/navy surfaces, Inter/Source Serif 4/JetBrains Mono) + `shadcn/ui` + Tailwind CSS v4 + `lucide-react` (ADR-019)**
 
 ### Gate 6 — Verification, Documentation & Deployment (`Pending`)
 - [ ] Approve critical automated test cases & Postman test collection
@@ -270,6 +270,45 @@
   - `/api/v1/uploads/banner` (`organiser | admin` Cloudinary image upload)
 - **Alternatives Considered:** Separate GraphQL endpoint; omitting admin moderation endpoints.
 - **Rationale & Trade-offs:** Maps cleanly onto the 7 normalised MySQL tables, enforces ownership and RBAC on every mutating route, and covers all Project 5 core + approved admin/upload requirements.
+
+---
+
+### ADR-018: Frontend API Client & State Management (Axios + TanStack Query + AuthContext)
+- **Gate:** Gate 5
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:**
+  - Use **Axios** (`frontend/src/lib/apiClient.ts`) configured with `VITE_API_BASE_URL` and request/response interceptors to attach `Authorization: Bearer <token>`, handle `multipart/form-data` banner uploads, and normalize `{ error }` payloads into typed `ApiError` objects.
+  - Use **TanStack Query** (`@tanstack/react-query`) for server-state fetching, caching, loading/error states, and automatic query invalidation after mutations (booking, cancellation, publishing, check-in, category CRUD).
+  - Use React **`AuthContext`** (persisting the Bearer token in `localStorage` per ADR-015) for client authentication state (`user`, `organiserProfile`, `login`, `register`, `logout`, `refreshMe`).
+  - Organise code by feature (`src/features/{auth,events,reservations,organiser,admin}/`) with shared primitives in `src/components/ui/`.
+- **Alternatives Considered:** Native `fetch` + feature hooks; Axios + Redux Toolkit.
+- **Rationale & Trade-offs:** Gives clean, declarative loading/error/refetch states and automatic cache synchronization across attendee, organiser, and admin dashboards without Redux boilerplate.
+
+---
+
+### ADR-019: Frontend Design System & UI Library (Custom OKLCH Theme + shadcn/ui + Tailwind CSS v4)
+- **Gate:** Gate 5
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Use **shadcn/ui** components (Radix UI primitives + `class-variance-authority` + `clsx` + `tailwind-merge`) styled with **Tailwind CSS v4** and `lucide-react` icons, powered by the developer's custom OKLCH light & dark theme (`--primary: oklch(0.6397 0.1720 36.4421)`, crisp light slate canvas, deep twilight dark mode, Inter / Source Serif 4 / JetBrains Mono fonts, `0.75rem` base radius) with a light/dark mode toggle stored in `localStorage`. Every data-driven view explicitly renders loading skeletons, empty/no-results states, and error alerts across mobile, tablet, and desktop breakpoints.
+- **Alternatives Considered:** Custom light Tailwind primitives without Radix; Dark-only nightlife theme.
+- **Rationale & Trade-offs:** Combines accessible Radix-backed UI primitives with a cohesive custom brand palette (both light and dark themes) and clean, maintainable component source files inside `frontend/src/components/ui/`.
+
+---
+
+### ADR-020: Frontend Sitemap & Role-Protected Route Guards
+- **Gate:** Gate 5
+- **Date:** 2026-12-17
+- **Status:** `Approved`
+- **Decision:** Implement the full React Router v7 sitemap with declarative route guards:
+  - Public: `/` (Event Discovery), `/events/:id` (Event Detail & Booking), `/organisers/:id` (Public Organiser Profile), `*` (404).
+  - Guest-only (`GuestOnly`): `/login`, `/register`.
+  - Authenticated (`RequireAuth`): `/bookings` (My Bookings), `/account` (Account Settings & Become Organiser).
+  - Organiser (`RequireRole('organiser', 'admin')`): `/organiser` (Dashboard), `/organiser/events/new` (Create Event), `/organiser/events/:id/edit` (Edit Event & Ticket Tiers), `/organiser/events/:id/attendees` (Attendee List & Check-In), `/organiser/profile` (Organiser Profile Editor).
+  - Admin (`RequireRole('admin')`): `/admin` (Platform Overview, Category CRUD & Event Moderation).
+- **Alternatives Considered:** Combined modal-only organiser workflows; omitting dedicated admin console route.
+- **Rationale & Trade-offs:** Gives every user role a clean, URL-addressable workflow matching `/api/v1` permissions with clear loading, empty, and error states across mobile, tablet, and desktop viewports.
 
 ---
 
